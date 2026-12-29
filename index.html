@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Group coffee order card: one clear list for the drive-thru</title>
+<meta name="description" content="Free tool that turns a messy group drink order into one short list you can read out loud at the window.">
+<style>body{font-family:'Segoe UI',Arial,sans-serif;max-width:720px;margin:0 auto;padding:24px 18px 60px;line-height:1.6;color:#1d2733;background:#fbfcfe}h1{line-height:1.2;color:#8a3b12}h2{color:#8a3b12;margin-top:1.8em}label{display:block;margin:10px 0 2px;font-weight:600}input,select{font:inherit;padding:8px;width:100%;box-sizing:border-box;border:1px solid #a9b4c0;border-radius:6px}input[type=checkbox]{width:auto}button{font:inherit;padding:9px 16px;margin:12px 8px 0 0;border:0;border-radius:6px;background:#8a3b12;color:#fff;cursor:pointer}.box{background:#fff;border:1px solid #d5dce4;border-left:5px solid #8a3b12;border-radius:6px;padding:12px 16px;margin:16px 0;white-space:pre-line;overflow-wrap:anywhere}footer{margin-top:3em;border-top:1px solid #d5dce4;padding-top:12px;font-size:.92em;color:#4b5763}</style>
+</head>
+<body>
+<h1>Group coffee order card</h1>
+<p>Ordering for a whole car is easier when identical drinks are counted together and every order is said in the same sequence: size, temperature, drink, changes. Add each person below and the card writes itself. Nothing you type leaves this page.</p>
+<label for="who">Name</label><input id="who" autocomplete="off">
+<label for="drink">Drink</label><input id="drink" autocomplete="off" placeholder="for example: vanilla latte">
+<label for="size">Size</label><select id="size"><option>Small</option><option>Medium</option><option>Large</option></select>
+<label for="temp">Temperature</label><select id="temp"><option>hot</option><option>iced</option><option>blended</option></select>
+<label for="note">Changes (optional)</label><input id="note" autocomplete="off" placeholder="for example: oat milk, no whip">
+<label><input type="checkbox" id="decaf"> Decaf</label>
+<button id="add">Add drink</button><button id="undo">Remove last</button><button id="copy">Copy card</button>
+<div class="box" id="out" aria-live="polite">No drinks yet.</div>
+<h2>Reading the card at the window</h2>
+<ul><li>Say the total number of drinks first.</li><li>Read one line at a time and pause after each.</li><li>If someone has an allergy, say so before the first drink and ask what is safe. A note on this card is not enough.</li><li>Sizes and drinks differ between shops and locations, so check the menu board.</li></ul>
+<footer><p>If your group is going to 7 Brew, this guide explains <a href="https://7-brewmenuu.com/how-to-order-at-7-brew/">how to order at 7 Brew</a>. That guide is an independent fan site, and this tool was made for it. Neither is owned by or connected to 7 Brew Coffee. Made with the help of AI.</p></footer>
+<script>
+function line(o){return o.size+" "+o.temp+" "+(o.decaf?"decaf ":"")+o.drink+(o.note?", "+o.note:"")}
+function card(list){
+  if(!list.length)return"No drinks yet.";
+  var m={},keys=[];
+  list.forEach(function(o){var k=line(o).toLowerCase();if(!m[k]){m[k]={t:line(o),n:0,w:[]};keys.push(k)}m[k].n++;if(o.who)m[k].w.push(o.who)});
+  return list.length+(list.length===1?" drink":" drinks")+" in total\n\n"+keys.map(function(k){var x=m[k];return x.n+" × "+x.t+(x.w.length?" ("+x.w.join(", ")+")":"")}).join("\n");
+}
+if(typeof document!=="undefined"){
+  var g=function(i){return document.getElementById(i)},list=[],draw=function(){g("out").textContent=card(list)};
+  g("add").onclick=function(){var d=g("drink").value.trim();if(!d){g("out").textContent="Type a drink first.";return}list.push({who:g("who").value.trim(),drink:d,size:g("size").value,temp:g("temp").value,note:g("note").value.trim(),decaf:g("decaf").checked});g("who").value="";g("note").value="";draw();g("who").focus()};
+  g("undo").onclick=function(){list.pop();draw()};
+  g("copy").onclick=function(){if(!navigator.clipboard)return;navigator.clipboard.writeText(card(list)).then(function(){g("copy").textContent="Copied";setTimeout(function(){g("copy").textContent="Copy card"},1500)})};
+}
+</script>
+</body>
+</html>
